@@ -23,7 +23,8 @@ const fileListNbh = combinePath(basePath, '/utils/fileListNbh');
 
 
 const grandParentDirectory = path.join(__dirname, '../../');
-const pathToCoremaDumps = path.join(__dirname, '../../../', 'coremaDumper/')
+// where the COREMA download process puts <akronym>/<akronym>.zip; COREMA_ZIPS overrides the default
+const pathToCoremaDumps = process.env.COREMA_ZIPS || path.join(__dirname, '../../../', 'coremaDumper/')
 const pathToCoremaDumpsForPortal = path.join(grandParentDirectory, 'coremaDumper_forPortal/')
 const pathToMusitDumps = path.join(grandParentDirectory, 'musitDumps/')
 const loanPath = path.join(basePath, '/data/nhm/');
@@ -285,12 +286,12 @@ async function getFilesAllMuseum() {
     const results = []
     try {
         makeFolders(basePath)
-        // results.push(await download(fileListUm))
-        // results.push(await download(fileListTmu))
-        // results.push(await download(fileListNbh))
-        // results.push(await downloadIPT(fileListNbh))
-        // results.push(await download(fileListNhm))
-        // results.push(await downloadIPT(fileListNhm))
+        results.push(await download(fileListUm))
+        results.push(await download(fileListTmu))
+        results.push(await download(fileListNbh))
+        results.push(await downloadIPT(fileListNbh))
+        results.push(await download(fileListNhm))
+        results.push(await downloadIPT(fileListNhm))
         results.push(await downloadCorema(fileListNhm))
 
     } catch (error) {

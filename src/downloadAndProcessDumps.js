@@ -11,7 +11,13 @@ const prodOrTest = require('./prodOrTest')
 
 async function downloadAndProcessDumps () {
     try {
-        await fetchApp.getFilesAllMuseum()
+        // a failed download does not stop the run: the last good dump is used, and the run ends with exit code 1
+        const downloads = await fetchApp.getFilesAllMuseum()
+        const failedDownloads = downloads.reduce((sum, result) => sum + result.failed.length, 0)
+        if (failedDownloads) {
+            console.log(`${failedDownloads} downloads failed, the stitch uses the last downloaded dumps for those`)
+            process.exitCode = 1
+        }
 
         const result = await stitch.run()
         if (result.valid) {
