@@ -101,6 +101,8 @@ write(path.join(birds, 'simpledwc.txt'), 'modified\toccurrenceID\tcatalogNumber\
     ['2026-02-01', 'b3', 'NHMO-BI-2/1-B', '', 'PreservedSpecimen', 'place 2']
 ])
 write(path.join(birds, 'multimedia.txt'), 'coreid\tidentifier', [['b1', 'http://m/1']])
+write(path.join(birds, 'amplification.txt'), 'coreid\tgeneticAccessionNumber\tBOLDProcessID', [['b1', 'STALE1', 'STALE']]) // left over, not in meta.xml
+fs.writeFileSync(path.join(birds, 'meta.xml'), '<archive><core><files><location>simpledwc.txt</location></files></core><extension><files><location>multimedia.txt</location></files></extension></archive>')
 const birdRun = spawnSync('node', [path.join(__dirname, 'runStitch.js')], { env: Object.assign({}, env, { COLLECTIONS: 'birds' }), encoding: 'utf8' })
 assert.strictEqual(birdRun.status, 0, birdRun.stderr)
 const birdRows = read(path.join(root, 'out/birds_stitched.txt'))
@@ -108,6 +110,7 @@ assert.strictEqual(birdRows.length, 2)
 assert.strictEqual(birdRows.find(r => r.itemID === 'b1 | b2').preparationType, 'PreservedSpecimen | MaterialSample')
 assert.strictEqual(birdRows.find(r => r.itemID === 'b1 | b2').associatedMedia, 'http://m/1')
 assert.strictEqual(birdRows.find(r => r.itemID === 'b3').organismID, '')
+assert.ok(!birdRows.some(r => (r.geneticAccessionNumber || '').includes('STALE')))
 
 fs.rmSync(root, { recursive: true, force: true })
 console.log('ok   runStitch end to end (fungi, lichens and a COREMA-only collection)')

@@ -76,16 +76,27 @@ async function writeTsvFile(file, columns, rows) {
     return writer.close()
 }
 
+// The unzip folder can hold files left over from an older version of the dump. meta.xml lists the files that belong
+// to the current dump: a table that meta.xml does not list is ignored. Without meta.xml every existing file is used.
+function coremaTableFile(coremaDir, name) {
+    const file = path.join(coremaDir, `${name}.txt`)
+    if (!fs.existsSync(file)) return null
+    const metaFile = path.join(coremaDir, 'meta.xml')
+    if (!fs.existsSync(metaFile)) return file
+    const listed = [...fs.readFileSync(metaFile, 'utf8').matchAll(/<location>([^<]*)<\/location>/g)].map(m => m[1].trim())
+    return listed.includes(`${name}.txt`) ? file : null
+}
+
 // reads simpledwc and the extension tables of one COREMA database; a table that does not exist in the dump counts as empty
 async function loadCoremaItems(coremaDir, akronym) {
     const itemRows = []
     const simple = await readRows(path.join(coremaDir, 'simpledwc.txt'), row => itemRows.push(row))
     const extensions = {}
     for (const name of ['preservation', 'preparation', 'amplification', 'materialsample']) {
-        const file = path.join(coremaDir, `${name}.txt`)
+        const file = coremaTableFile(coremaDir, name)
         const rows = []
-        if (fs.existsSync(file)) await readRows(file, row => rows.push(row))
-        else console.log(`  note: ${name}.txt does not exist in ${akronym}, no ${name} data`)
+        if (file) await readRows(file, row => rows.push(row))
+        else console.log(`  note: ${name}.txt is not part of the ${akronym} dump, no ${name} data`)
         extensions[name] = groupBy(rows, 'coreid')
     }
     const itemsById = new Map()
@@ -219,8 +230,8 @@ async function stitchCoremaOnly(collection) {
     if (simple.malformed) note('coremaSimpledwcIncompleteRecordsSkipped', simple.malformed)
 
     const mediaByCoreid = new Map()
-    const mediaFile = path.join(coremaDir, 'multimedia.txt')
-    if (fs.existsSync(mediaFile)) {
+    const mediaFile = coremaTableFile(coremaDir, 'multimedia')
+    if (mediaFile) {
         await readRows(mediaFile, row => {
             if (!row.identifier) return
             if (!mediaByCoreid.has(row.coreid)) mediaByCoreid.set(row.coreid, [])
