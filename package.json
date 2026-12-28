@@ -1,0 +1,24 @@
+{
+  "name": "downloaddump",
+  "version": "1.0.0",
+  "description": "Download av MUSIT & COREMA dumpen til server",
+  "main": "index.js",
+  "scripts": {
+    "main": "node --max-old-space-size=8096 src/downloadAndProcessDumps.js",
+    "stitch": "node --max-old-space-size=8096 src/utils/match/runStitch.js",
+    "test": "node src/utils/match/matchCoremaMusit.test.js && node src/utils/match/stitch.test.js && node src/utils/match/tsv.test.js && node src/utils/match/runStitch.test.js",
+    "fe": "nodemon src/fetchApp.js -e js",
+    "st": "node src/produceStats.js -e js"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "adm-zip": "^0.6.1",
+    "chalk": "^4.1.2",
+    "clone": "^2.1.2",
+    "node-fetch": "^2.7.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
